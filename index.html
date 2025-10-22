@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="description" content="Gerencie seus ciclos de dieta, metas de calorias e proteína">
+    <meta name="theme-color" content="#06b6d4">
+    <title>V&A Diet Planner</title>
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="V&A Diet">
+    
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 12px 10px;
+            width: calc(100% - 20px);
+        }
+
+        header {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 100px;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button.secondary {
+            background: var(--bg-tertiary);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button.small {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            min-width: auto;
+            flex: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.12s;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+
+        .tab.active {
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            touch-action: manipulation;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        .profile-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .profile-item {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .profile-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .calendar {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .calendar-header h2 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            flex: 1;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 5px;
+        }
+
+        .calendar-nav button {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            min-width: auto;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 8px 4px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .calendar-day {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 6px;
+            cursor: pointer;
+            transition: all 0.12s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 64px;
+        }
+
+        .calendar-day:active {
+            transform: scale(0.95);
+            background: var(--border);
+        }
+
+        .calendar-day.has-assignment {
+            border: 2px solid;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .day-number {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .day-indicator {
+            font-size: 1rem;
+        }
+
+        .supplements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .supplement-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            overflow: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 16px;
+            padding: 18px;
+            margin: 24px auto;
+            max-width: 720px;
+            width: calc(100% - 32px);
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+            animation: slideUp 0.18s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .close-modal {
+            background: var(--bg-tertiary);
+            color: var(--text);
+            font-size: 1.5rem;
+            padding: 5px 15px;
+            min-width: auto;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .banner.active {
+            display: block;
+        }
+
+        .banner h3 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .banner p {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            flex: 1;
+        }
+
+        input[type="color"] {
+            height: 50px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .weekend-config {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Melhorias de toque */
+        @media (hover: none) {
+            button:hover {
+                transform: none;
+            }
+        }
+
+        /* Scroll suave */
+        * {
+            scroll-behavior: smooth;
+        }
+
+        /* Ajustes para telas pequenas */
+        @media (max-width: 480px) {
+            .calendar-day-header {
+                font-size: 0.7rem;
+                padding: 6px 2px;
+            }
+            
+            .day-number {
+                font-size: 0.75rem;
+            }
+            
+            .day-indicator {
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            /* Make modals appear as bottom sheet on small screens */
+            .modal-content {
+                border-radius: 12px 12px 0 0;
+                margin: 0;
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                max-height: 80vh;
+            }
+
+            .container { padding: 10px 8px; }
+            button { padding: 12px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🥗 V&A Diet Planner</h1>
+            <div class="header-actions">
+                <button onclick="exportData()">📥 Exportar</button>
+                <button onclick="showImportModal()" class="secondary">📤 Importar</button>
+            </div>
+        </header>
+
+        <div class="banner" id="dailyBanner">
+            <h3>📅 Hoje: <span id="bannerDate"></span></h3>
+            <p><strong><span id="bannerProfile"></span></strong></p>
+            <p>🎯 <span id="bannerCalories"></span> kcal | <span id="bannerProtein"></span>g proteína</p>
+            <button onclick="openDailyLog()" style="margin-top: 10px; width: 100%;">Registrar Agora</button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('calendar', this)">📅 Calendário</div>
+            <div class="tab" onclick="switchTab('profiles', this)">📋 Perfis</div>
+            <div class="tab" onclick="switchTab('settings', this)">⚙️ Config</div>
+        </div>
+
+        <!-- Tab: Calendário -->
+        <div class="tab-content active" id="tab-calendar">
+            <div class="calendar">
+                <div class="calendar-header">
+                    <h2 id="currentMonth"></h2>
+                    <div class="calendar-nav">
+                        <button onclick="changeMonth(-1)" class="small">←</button>
+                        <button onclick="changeMonth(0)" class="small">Hoje</button>
+                        <button onclick="changeMonth(1)" class="small">→</button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Perfis -->
+        <div class="tab-content" id="tab-profiles">
+            <div class="panel">
+                <h2>➕ Novo Perfil</h2>
+                <div class="form-group">
+                    <label>Nome do Perfil</label>
+                    <input type="text" id="profileName" placeholder="Ex: Cutting 1">
+                </div>
+                <div class="form-group">
+                    <label>Meta de Calorias (kcal/dia)</label>
+                    <input type="number" id="profileCalories" placeholder="1600" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>Meta de Proteína (g/dia)</label>
+                    <input type="number" id="profileProtein" placeholder="150" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>Duração (semanas - opcional)</label>
+                    <input type="number" id="profileWeeks" placeholder="8" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>Cor de Destaque</label>
+                    <input type="color" id="profileColor" value="#06b6d4">
+                </div>
+                
+                <h2 style="margin-top: 20px; font-size: 1rem;">💊 Suplementos</h2>
+                <div id="supplementsList"></div>
+                <button onclick="addSupplement()" class="secondary" style="width: 100%; margin-top: 10px;">+ Adicionar Suplemento</button>
+                
+                <button onclick="saveProfile()" style="width: 100%; margin-top: 20px;">💾 Salvar Perfil</button>
+            </div>
+
+            <div class="panel">
+                <h2>📋 Meus Perfis</h2>
+                <div class="profile-list" id="profilesList"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Configurações -->
+        <div class="tab-content" id="tab-settings">
+            <div class="panel">
+                <h2>⚙️ Configurações</h2>
+                <button onclick="clearData()" class="danger" style="width: 100%;">🗑️ Limpar Todos os Dados</button>
+                <p style="margin-top: 10px; color: var(--text-secondary); font-size: 0.85rem;">
+                    ⚠️ Esta ação é irreversível. Faça backup antes!
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>ℹ️ Sobre</h2>
+                <p style="color: var(--text-secondary); line-height: 1.6;">
+                    <strong>V&A Diet Planner v1.0</strong><br>
+                    Gerencie seus ciclos de dieta, metas e suplementos.<br><br>
+                    Todos os dados são salvos localmente no seu dispositivo.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Atribuir Perfil -->
+    <div class="modal" id="assignModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Atribuir Perfil</h2>
+                <button class="close-modal" onclick="closeModal('assignModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Perfil de Dieta</label>
+                <select id="assignProfile"></select>
+            </div>
+            <div class="form-group">
+                <label>Data de Início</label>
+                <input type="date" id="assignStart">
+            </div>
+            <div class="form-group">
+                <label>Data de Fim</label>
+                <input type="date" id="assignEnd">
+            </div>
+            
+            <h2 style="margin-top: 20px; margin-bottom: 10px; font-size: 1.1rem;">🏖️ Fim de Semana</h2>
+            <div class="form-group">
+                <label>Tipo</label>
+                <select id="weekendType" onchange="toggleWeekendInputs()">
+                    <option value="same">Mesma meta</option>
+                    <option value="fixed">Calorias fixas</option>
+                    <option value="free">Refeição livre</option>
+                </select>
+            </div>
+            <div class="weekend-config" id="weekendInputs" style="display: none;">
+                <div class="form-group">
+                    <label>Calorias Sábado</label>
+                    <input type="number" id="satCalories" placeholder="2400" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>Calorias Domingo</label>
+                    <input type="number" id="sunCalories" placeholder="2000" inputmode="numeric">
+                </div>
+            </div>
+            
+            <button onclick="saveAssignment()" style="width: 100%; margin-top: 20px;">✅ Salvar Atribuição</button>
+        </div>
+    </div>
+
+    <!-- Modal: Registro Diário -->
+    <div class="modal" id="dailyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📝 Registro do Dia</h2>
+                <button class="close-modal" onclick="closeModal('dailyModal')">×</button>
+            </div>
+            <p style="margin-bottom: 5px;"><strong>Data:</strong> <span id="dailyDate"></span></p>
+            <p style="margin-bottom: 15px;"><strong>Perfil:</strong> <span id="dailyProfile"></span></p>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="dailyCaloriesTarget">0</div>
+                    <div class="stat-label">Meta Calorias</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dailyProteinTarget">0</div>
+                    <div class="stat-label">Meta Proteína</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Calorias Consumidas</label>
+                <input type="number" id="dailyCaloriesLogged" placeholder="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label>Proteína Consumida (g)</label>
+                <input type="number" id="dailyProteinLogged" placeholder="0" inputmode="numeric">
+            </div>
+
+            <h2 style="margin-top: 20px; margin-bottom: 10px; font-size: 1.1rem;">💊 Suplementos</h2>
+            <div id="dailySupplementsList"></div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Notas</label>
+                <textarea id="dailyNote" rows="3" placeholder="Ex: churrasco, treino PPL 1"></textarea>
+            </div>
+
+            <button onclick="saveDailyLog()" style="width: 100%; margin-top: 20px;">💾 Salvar Registro</button>
+        </div>
+    </div>
+
+    <!-- Modal: Importar -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📤 Importar Dados</h2>
+                <button class="close-modal" onclick="closeModal('importModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Cole o JSON ou faça upload</label>
+                <textarea id="importData" rows="8" placeholder='{"profiles":[], "assignments":[], "dailyRecords":{}}'></textarea>
+            </div>
+            <input type="file" id="importFile" accept=".json" onchange="loadFile()" style="margin-bottom: 15px; color: var(--text);">
+            <button onclick="importData()" style="width: 100%;">✅ Importar</button>
+        </div>
+    </div>
+
+    <script>
+        // Estado Global
+        let state = {
+            profiles: [],
+            assignments: [],
+            dailyRecords: {},
+            currentMonth: new Date(),
+            editingProfileId: null,
+            currentDate: null,
+            tempSupplements: []
+        };
+
+        // Inicialização
+        function init() {
+            loadState();
+            renderProfiles();
+            renderCalendar();
+            checkDailyBanner();
+            requestNotificationPermission();
+        }
+
+        // Storage
+        function loadState() {
+            const saved = localStorage.getItem('vaDietPlanner');
+            if (saved) {
+                state = { ...state, ...JSON.parse(saved) };
+                state.currentMonth = new Date(state.currentMonth);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('vaDietPlanner', JSON.stringify({
+                profiles: state.profiles,
+                assignments: state.assignments,
+                dailyRecords: state.dailyRecords
+            }));
+        }
+
+        // Tabs
+        function switchTab(tabName, src) {
+            // src can be an Event or a DOM element that triggered the switch
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+            let tabEl = null;
+            if (src) {
+                if (src.currentTarget) tabEl = src.currentTarget; // event
+                else if (src.target) tabEl = src.target; // event alternative
+                else if (src instanceof Element) tabEl = src; // direct element
+            }
+
+            if (!tabEl) {
+                // fallback: find tab element by matching onclick attribute
+                tabEl = Array.from(document.querySelectorAll('.tab')).find(t => (t.getAttribute('onclick') || '').includes(tabName));
+            }
+
+            if (tabEl) tabEl.classList.add('active');
+            const content = document.getElementById('tab-' + tabName);
+            if (content) content.classList.add('active');
+        }
+
+        // Perfis
+        function saveProfile() {
+            const name = document.getElementById('profileName').value;
+            const calories = parseInt(document.getElementById('profileCalories').value);
+            const protein = parseInt(document.getElementById('profileProtein').value);
+            const weeks = parseInt(document.getElementById('profileWeeks').value) || null;
+            const color = document.getElementById('profileColor').value;
+
+            if (!name || !calories || !protein) {
+                alert('Preencha nome, calorias e proteína!');
+                return;
+            }
+
+            const profile = {
+                id: state.editingProfileId || 'profile_' + Date.now(),
+                name,
+                calories,
+                protein,
+                weeks,
+                color,
+                supplements: state.tempSupplements
+            };
+
+            if (state.editingProfileId) {
+                const index = state.profiles.findIndex(p => p.id === state.editingProfileId);
+                state.profiles[index] = profile;
+                state.editingProfileId = null;
+            } else {
+                state.profiles.push(profile);
+            }
+
+            saveState();
+            clearProfileForm();
+            renderProfiles();
+            alert('✅ Perfil salvo com sucesso!');
+        }
+
+        function clearProfileForm() {
+            document.getElementById('profileName').value = '';
+            document.getElementById('profileCalories').value = '';
+            document.getElementById('profileProtein').value = '';
+            document.getElementById('profileWeeks').value = '';
+            document.getElementById('profileColor').value = '#06b6d4';
+            state.tempSupplements = [];
+            state.editingProfileId = null;
+            renderSupplementsList();
+        }
+
+        function editProfile(id) {
+            const profile = state.profiles.find(p => p.id === id);
+            document.getElementById('profileName').value = profile.name;
+            document.getElementById('profileCalories').value = profile.calories;
+            document.getElementById('profileProtein').value = profile.protein;
+            document.getElementById('profileWeeks').value = profile.weeks || '';
+            document.getElementById('profileColor').value = profile.color;
+            state.tempSupplements = [...profile.supplements];
+            state.editingProfileId = id;
+            renderSupplementsList();
+            switchTab('profiles');
+            window.scrollTo(0, 0);
+        }
+
+        function deleteProfile(id) {
+            if (!confirm('Deletar este perfil?')) return;
+            state.profiles = state.profiles.filter(p => p.id !== id);
+            saveState();
+            renderProfiles();
+        }
+
+        function renderProfiles() {
+            const list = document.getElementById('profilesList');
+            if (state.profiles.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>Nenhum perfil criado ainda</p></div>';
+                return;
+            }
+            
+            list.innerHTML = state.profiles.map(p => `
+                <div class="profile-item" style="border-left-color: ${p.color}">
+                    <div class="profile-header">
+                        <div class="profile-info">
+                            <h3>${p.name}</h3>
+                            <p>${p.calories} kcal | ${p.protein}g proteína</p>
+                            <p>${p.weeks ? `${p.weeks} semanas | ` : ''}${p.supplements.length} suplementos</p>
+                        </div>
+                        <div class="profile-actions">
+                            <button onclick="editProfile('${p.id}')" class="secondary small">✏️</button>
+                            <button onclick="deleteProfile('${p.id}')" class="danger small">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Suplementos
+        function addSupplement() {
+            const name = prompt('Nome do suplemento:');
+            if (!name) return;
+            const notes = prompt('Observações (ex: manhã, pós-treino):') || '';
+            state.tempSupplements.push({
+                id: 'supp_' + Date.now(),
+                name,
+                notes
+            });
+            renderSupplementsList();
+        }
+
+        function removeSupplement(index) {
+            state.tempSupplements.splice(index, 1);
+            renderSupplementsList();
+        }
+
+        function renderSupplementsList() {
+            const list = document.getElementById('supplementsList');
+            if (state.tempSupplements.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.85rem; padding: 10px;">Nenhum suplemento adicionado</p>';
+                return;
+            }
+            
+            list.innerHTML = state.tempSupplements.map((s, i) => `
+                <div class="supplement-item">
+                    <div style="flex: 1;">
+                        <strong>${s.name}</strong>
+                        ${s.notes ? `<br><small style="color: var(--text-secondary);">${s.notes}</small>` : ''}
+                    </div>
+                    <button onclick="removeSupplement(${i})" class="danger small">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Calendário
+        function renderCalendar() {
+            const year = state.currentMonth.getFullYear();
+            const month = state.currentMonth.getMonth();
+            
+            document.getElementById('currentMonth').textContent = 
+                new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+                .map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+
+            // Dias do mês anterior
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                grid.innerHTML += `<div class="calendar-day other-month"><span class="day-number">${day}</span></div>`;
+            }
+
+            // Dias do mês atual
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = formatDate(new Date(year, month, day));
+                const assignment = getAssignmentForDate(date);
+                const record = state.dailyRecords[date];
+                
+                let indicator = '';
+                if (record) {
+                    indicator = record.met_goal ? '✅' : '❌';
+                }
+
+                const style = assignment ? `border-color: ${assignment.color}` : '';
+                
+                grid.innerHTML += `
+                    <div class="calendar-day ${assignment ? 'has-assignment' : ''}" 
+                         style="${style}" 
+                         onclick="openDayModal('${date}')">
+                        <span class="day-number">${day}</span>
+                        <span class="day-indicator">${indicator}</span>
+                    </div>
+                `;
+            }
+
+            // Dias do próximo mês
+            const totalCells = grid.children.length - 7;
+            const remainingCells = 42 - totalCells;
+            for (let day = 1; day <= remainingCells; day++) {
+                grid.innerHTML += `<div class="calendar-day other-month"><span class="day-number">${day}</span></div>`;
+            }
+        }
+
+        function changeMonth(delta) {
+            if (delta === 0) {
+                state.currentMonth = new Date();
+            } else {
+                state.currentMonth.setMonth(state.currentMonth.getMonth() + delta);
+            }
+            renderCalendar();
+        }
+
+        // Atribuições
+        function openDayModal(date) {
+            state.currentDate = date;
+            const assignment = getAssignmentForDate(date);
+            
+            if (assignment) {
+                openDailyLogModal(date, assignment);
+            } else {
+                openAssignModal(date);
+            }
+        }
+
+        function openAssignModal(date) {
+            if (state.profiles.length === 0) {
+                alert('Crie um perfil primeiro na aba Perfis!');
+                switchTab('profiles');
+                return;
+            }
+            
+            document.getElementById('assignStart').value = date;
+            
+            const select = document.getElementById('assignProfile');
+            select.innerHTML = state.profiles.map(p => 
+                `<option value="${p.id}">${p.name}</option>`
+            ).join('');
+
+            document.getElementById('assignModal').classList.add('active');
+        }
+
+        function toggleWeekendInputs() {
+            const type = document.getElementById('weekendType').value;
+            document.getElementById('weekendInputs').style.display = 
+                type === 'fixed' ? 'block' : 'none';
+        }
+
+        function saveAssignment() {
+            const profileId = document.getElementById('assignProfile').value;
+            const start = document.getElementById('assignStart').value;
+            const end = document.getElementById('assignEnd').value;
+            const weekendType = document.getElementById('weekendType').value;
+
+            if (!profileId || !start || !end) {
+                alert('Preencha perfil, início e fim!');
+                return;
+            }
+
+            if (start > end) {
+                alert('Data de início deve ser antes da data de fim!');
+                return;
+            }
+
+            const profile = state.profiles.find(p => p.id === profileId);
+            let weekendRule = { type: weekendType };
+
+            if (weekendType === 'fixed') {
+                weekendRule.sat_cal = parseInt(document.getElementById('satCalories').value) || profile.calories;
+                weekendRule.sun_cal = parseInt(document.getElementById('sunCalories').value) || profile.calories;
+            }
+
+            state.assignments.push({
+                id: 'assign_' + Date.now(),
+                profileId,
+                start,
+                end,
+                weekendRule,
+                name: profile.name,
+                color: profile.color
+            });
+
+            saveState();
+            closeModal('assignModal');
+            renderCalendar();
+            alert('✅ Perfil atribuído com sucesso!');
+        }
+
+        function getAssignmentForDate(date) {
+            return state.assignments.find(a => date >= a.start && date <= a.end);
+        }
+
+        // Registro Diário
+        function openDailyLogModal(date, assignment) {
+            const profile = state.profiles.find(p => p.id === assignment.profileId);
+            if (!profile) {
+                alert('Perfil não encontrado!');
+                return;
+            }
+            
+            const record = state.dailyRecords[date] || {};
+            const target = computeTargetForDate(date, assignment, profile);
+
+            document.getElementById('dailyDate').textContent = formatDateBR(date);
+            document.getElementById('dailyProfile').textContent = profile.name;
+            document.getElementById('dailyCaloriesTarget').textContent = target.calories;
+            document.getElementById('dailyProteinTarget').textContent = target.protein;
+            document.getElementById('dailyCaloriesLogged').value = record.calories_logged || '';
+            document.getElementById('dailyProteinLogged').value = record.protein_logged || '';
+            document.getElementById('dailyNote').value = record.note || '';
+
+            // Renderizar suplementos
+            const suppList = document.getElementById('dailySupplementsList');
+            if (profile.supplements.length === 0) {
+                suppList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.85rem; padding: 10px;">Nenhum suplemento cadastrado</p>';
+            } else {
+                suppList.innerHTML = profile.supplements.map(s => `
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="supp_${s.id}" 
+                               ${record.supplement_taken?.[s.id] ? 'checked' : ''}>
+                        <label for="supp_${s.id}">
+                            <strong>${s.name}</strong>
+                            ${s.notes ? `<br><small style="color: var(--text-secondary);">${s.notes}</small>` : ''}
+                        </label>
+                    </div>
+                `).join('');
+            }
+
+            state.currentDate = date;
+            document.getElementById('dailyModal').classList.add('active');
+        }
+
+        function openDailyLog() {
+            const today = formatDate(new Date());
+            const assignment = getAssignmentForDate(today);
+            if (assignment) {
+                openDayModal(today);
+            } else {
+                alert('Nenhum perfil atribuído para hoje! Clique em uma data no calendário para atribuir.');
+            }
+        }
+
+        function saveDailyLog() {
+            const date = state.currentDate;
+            const assignment = getAssignmentForDate(date);
+            const profile = state.profiles.find(p => p.id === assignment.profileId);
+            const target = computeTargetForDate(date, assignment, profile);
+
+            const caloriesLogged = parseInt(document.getElementById('dailyCaloriesLogged').value) || 0;
+            const proteinLogged = parseInt(document.getElementById('dailyProteinLogged').value) || 0;
+            const note = document.getElementById('dailyNote').value;
+
+            // Coletar suplementos
+            const supplementTaken = {};
+            profile.supplements.forEach(s => {
+                const checkbox = document.getElementById('supp_' + s.id);
+                supplementTaken[s.id] = checkbox ? checkbox.checked : false;
+            });
+
+            const metGoal = caloriesLogged >= target.calories && proteinLogged >= target.protein;
+
+            state.dailyRecords[date] = {
+                assignedId: assignment.id,
+                calorie_target: target.calories,
+                protein_target: target.protein,
+                calories_logged: caloriesLogged,
+                protein_logged: proteinLogged,
+                met_goal: metGoal,
+                supplement_taken: supplementTaken,
+                note,
+                updatedAt: new Date().toISOString()
+            };
+
+            saveState();
+            closeModal('dailyModal');
+            renderCalendar();
+            checkDailyBanner();
+            alert('✅ Registro salvo com sucesso!');
+        }
+
+        function computeTargetForDate(date, assignment, profile) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const weekendRule = assignment.weekendRule;
+
+            let calories = profile.calories;
+            let protein = profile.protein;
+
+            if (weekendRule.type === 'fixed') {
+                if (day === 6) calories = weekendRule.sat_cal;
+                if (day === 0) calories = weekendRule.sun_cal;
+            } else if (weekendRule.type === 'free') {
+                if (day === 6 || day === 0) {
+                    calories = 0;
+                    protein = 0;
+                }
+            }
+
+            return { calories, protein };
+        }
+
+        // Banner Diário
+        function checkDailyBanner() {
+            const today = formatDate(new Date());
+            const assignment = getAssignmentForDate(today);
+            const banner = document.getElementById('dailyBanner');
+
+            if (assignment) {
+                const profile = state.profiles.find(p => p.id === assignment.profileId);
+                if (profile) {
+                    const target = computeTargetForDate(today, assignment, profile);
+
+                    document.getElementById('bannerDate').textContent = formatDateBR(today);
+                    document.getElementById('bannerProfile').textContent = profile.name;
+                    document.getElementById('bannerCalories').textContent = target.calories;
+                    document.getElementById('bannerProtein').textContent = target.protein;
+                    banner.classList.add('active');
+                } else {
+                    banner.classList.remove('active');
+                }
+            } else {
+                banner.classList.remove('active');
+            }
+        }
+
+        // Notificações
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function showNotification() {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const today = formatDate(new Date());
+                const assignment = getAssignmentForDate(today);
+                
+                if (assignment) {
+                    const profile = state.profiles.find(p => p.id === assignment.profileId);
+                    if (profile) {
+                        new Notification('V&A Diet Planner', {
+                            body: `Não esqueça de registrar sua dieta hoje! Meta: ${profile.calories} kcal`,
+                            icon: '🥗'
+                        });
+                    }
+                }
+            }
+        }
+
+        // Export/Import
+        function exportData() {
+            const data = {
+                profiles: state.profiles,
+                assignments: state.assignments,
+                dailyRecords: state.dailyRecords,
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `va-diet-backup-${formatDate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Backup exportado com sucesso!');
+        }
+
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('active');
+        }
+
+        function loadFile() {
+            const file = document.getElementById('importFile').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('importData').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function importData() {
+            try {
+                const data = JSON.parse(document.getElementById('importData').value);
+                
+                if (!data.profiles || !data.assignments || !data.dailyRecords) {
+                    throw new Error('Formato inválido');
+                }
+
+                if (!confirm('Isso irá substituir todos os dados atuais. Continuar?')) {
+                    return;
+                }
+
+                state.profiles = data.profiles;
+                state.assignments = data.assignments;
+                state.dailyRecords = data.dailyRecords;
+                
+                saveState();
+                closeModal('importModal');
+                renderProfiles();
+                renderCalendar();
+                checkDailyBanner();
+                alert('✅ Dados importados com sucesso!');
+            } catch (e) {
+                alert('❌ Erro ao importar: ' + e.message);
+            }
+        }
+
+        function clearData() {
+            if (!confirm('⚠️ ATENÇÃO: Isso irá apagar TODOS os dados permanentemente. Deseja continuar?')) {
+                return;
+            }
+            
+            if (!confirm('Tem certeza? Esta ação não pode ser desfeita!')) {
+                return;
+            }
+
+            localStorage.removeItem('vaDietPlanner');
+            state = {
+                profiles: [],
+                assignments: [],
+                dailyRecords: {},
+                currentMonth: new Date(),
+                editingProfileId: null,
+                currentDate: null,
+                tempSupplements: []
+            };
+            
+            renderProfiles();
+            renderCalendar();
+            checkDailyBanner();
+            alert('✅ Todos os dados foram apagados!');
+        }
+
+        // Utilitários
+        function formatDate(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateBR(date) {
+            return new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Iniciar app
+        init();
+
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration.scope);
+                        
+                        if ('Notification' in window && Notification.permission === 'default') {
+                            Notification.requestPermission().then(permission => {
+                                if (permission === 'granted') {
+                                    console.log('Permissão de notificação concedida');
+                                }
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.log('Erro ao registrar Service Worker:', error);
+                    });
+            });
+        }
+
+        // Detectar instalação do PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA pode ser instalado');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA instalado com sucesso!');
+            deferredPrompt = null;
+        });
+
+        // Notificação diária às 9h
+        setInterval(() => {
+            const now = new Date();
+            if (now.getHours() === 9 && now.getMinutes() === 0) {
+                showNotification();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
